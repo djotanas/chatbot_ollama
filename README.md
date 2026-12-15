@@ -82,7 +82,15 @@ npm run build
 
 ## Configuração
 
-O modelo e o endereço do Ollama são as constantes `MODEL` e `OLLAMA_URL` em `server/configs/setup.py`. Para trocar de modelo, escolha um com suporte a tools e baixe-o antes com `ollama pull`.
+O servidor lê variáveis de ambiente ou o arquivo `server/.env`. Para mudar algum valor, copie `server/.env.example` para `server/.env` e reinicie o servidor.
+
+| Variável | Padrão |
+| --- | --- |
+| `OLLAMA_MODEL` | `qwen3:8b` |
+| `OLLAMA_URL` | `http://localhost:11434` |
+| `RICK_AND_MORTY_URL` | `https://rickandmortyapi.com/api` |
+
+Para trocar de modelo, escolha um com suporte a tools e baixe-o antes com `ollama pull`.
 
 ## Problemas comuns
 

@@ -1,4 +1,4 @@
-/** Contrato de POST /chat. Espelha server/schemas/event_schema.py. */
+/** Contrato de POST /chat. Espelha server/schemas/event_schema.py e traduzir_evento, em server/services/chat_service.py. */
 
 export interface Personagem {
   nome: string
