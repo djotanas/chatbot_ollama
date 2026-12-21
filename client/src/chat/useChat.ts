@@ -3,12 +3,8 @@ import { useCallback, useEffect, useReducer, useRef } from 'react'
 import { INICIAL, reduzir } from './estado'
 import { conversar } from './stream'
 
-// crypto.randomUUID não existe fora de https/localhost; getRandomValues existe.
-const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
-
 export function useChat() {
   const [estado, despachar] = useReducer(reduzir, INICIAL)
-  const chatId = useRef('')
   const pedido = useRef<AbortController | null>(null)
 
   const cancelar = useCallback(() => {
@@ -24,19 +20,16 @@ export function useChat() {
 
     const controle = new AbortController()
     pedido.current = controle
-    // O mesmo chat_id em toda a conversa é o que mantém o histórico no servidor.
-    chatId.current ||= novoId()
     despachar({ tipo: 'perguntar', texto })
 
     const falhar = (mensagem: string) => despachar({ tipo: 'evento', evento: { event: 'erro', data: { mensagem } } })
-    let terminou = false
     try {
-      for await (const evento of conversar(texto, chatId.current, controle.signal)) {
+      for await (const evento of conversar(texto, controle.signal)) {
         if (controle.signal.aborted) return
         despachar({ tipo: 'evento', evento })
-        terminou = evento.event === 'fim' || evento.event === 'erro'
       }
-      if (!terminou && !controle.signal.aborted) falhar('A conexão caiu antes do fim da resposta.')
+      // Stream fechado sem erro: a resposta acabou. Queda de conexão cai no catch.
+      if (!controle.signal.aborted) despachar({ tipo: 'concluir' })
     } catch {
       if (!controle.signal.aborted) falhar('Não consegui falar com o servidor.')
     } finally {
@@ -51,7 +44,6 @@ export function useChat() {
 
   const novoChat = useCallback(() => {
     cancelar()
-    chatId.current = ''
     despachar({ tipo: 'novo' })
   }, [cancelar])
 

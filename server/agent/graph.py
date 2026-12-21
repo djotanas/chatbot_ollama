@@ -1,15 +1,13 @@
 from typing import Literal
 
-from langchain_core.messages import AIMessage
-from langchain_ollama import ChatOllama
-from langgraph.checkpoint.base import BaseCheckpointSaver
-from langgraph.graph import END, START, MessagesState, StateGraph
-from langgraph.graph.state import CompiledStateGraph
-from langgraph.prebuilt import ToolNode
-
 from agent.prompts import SYSTEM_PROMPT
 from agent.tools import tools
 from core.config import settings
+from langchain_core.messages import AIMessage
+from langchain_ollama import ChatOllama
+from langgraph.graph import END, START, MessagesState, StateGraph
+from langgraph.graph.state import CompiledStateGraph
+from langgraph.prebuilt import ToolNode
 
 
 def route(state: MessagesState) -> Literal["tools", "__end__"]:
@@ -19,7 +17,7 @@ def route(state: MessagesState) -> Literal["tools", "__end__"]:
     return END
 
 
-def create_graph(checkpointer: BaseCheckpointSaver) -> CompiledStateGraph:
+def create_graph() -> CompiledStateGraph:
     """Monta o agente. Consulta o Ollama para validar o modelo."""
     model = ChatOllama(
         model=settings.ollama_model,
@@ -40,5 +38,5 @@ def create_graph(checkpointer: BaseCheckpointSaver) -> CompiledStateGraph:
         .add_edge(START, "model")
         .add_conditional_edges("model", route)
         .add_edge("tools", "model")
-        .compile(checkpointer=checkpointer)
+        .compile()
     )

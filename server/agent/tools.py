@@ -1,8 +1,7 @@
 import json
 
-from langchain_core.tools import tool
-
 from clients import rick_and_morty
+from langchain_core.tools import tool
 
 
 @tool

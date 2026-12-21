@@ -30,6 +30,8 @@ export interface EstadoChat {
 export type Acao =
   | { tipo: 'perguntar'; texto: string }
   | { tipo: 'evento'; evento: EventoChat }
+  // O servidor não manda evento de fim: o stream fechar sem erro é o fim.
+  | { tipo: 'concluir' }
   | { tipo: 'parar' }
   | { tipo: 'selecionar'; indice: number }
   | { tipo: 'novo' }
@@ -160,9 +162,6 @@ function aplicarEvento(estado: EstadoChat, { event, data }: EventoChat): EstadoC
         { ocupado: false, fase: 'falha', status: 'O portal caiu' },
       )
 
-    case 'fim':
-      return com({ ativo: false }, { ocupado: false })
-
     default:
       return estado
   }
@@ -176,6 +175,11 @@ export function reduzir(estado: EstadoChat, acao: Acao): EstadoChat {
     }
     case 'evento':
       return aplicarEvento(estado, acao.evento)
+    case 'concluir': {
+      const turno = estado.turnos.at(-1)
+      if (!turno?.ativo) return estado
+      return { ...estado, ocupado: false, turnos: [...estado.turnos.slice(0, -1), { ...turno, ativo: false }] }
+    }
     case 'parar':
       return {
         ...estado,

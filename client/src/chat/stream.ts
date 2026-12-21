@@ -42,13 +42,13 @@ async function* lerTexto(corpo: ReadableStream<Uint8Array>): AsyncGenerator<stri
 }
 
 // EventSource só faz GET, e a rota é POST: por isso o fetch com leitura manual.
-export async function* conversar(text: string, chat_id: string, signal: AbortSignal): AsyncGenerator<EventoChat> {
-  const resposta = await fetch('/chat', {
+export async function* conversar(text: string, signal: AbortSignal): AsyncGenerator<EventoChat> {
+  const resposta = await fetch('/agent/execute', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, chat_id }),
+    body: JSON.stringify({ text }),
     signal,
   })
-  if (!resposta.ok || !resposta.body) throw new Error(`POST /chat respondeu ${resposta.status}`)
+  if (!resposta.ok || !resposta.body) throw new Error(`POST /agent/execute respondeu ${resposta.status}`)
   yield* lerSSE(lerTexto(resposta.body))
 }

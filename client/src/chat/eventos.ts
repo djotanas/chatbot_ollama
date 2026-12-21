@@ -1,4 +1,4 @@
-/** Contrato de POST /chat. Espelha server/schemas/event_schema.py e traduzir_evento, em server/services/chat_service.py. */
+/** Contrato de POST /agent/execute. Espelha server/schemas/event_schema.py e os handlers de server/agent/adapter.py. */
 
 export interface Personagem {
   nome: string
@@ -19,4 +19,3 @@ export type EventoChat =
   | { event: 'on_tool_end'; data: { name: string; output: string } }
   | { event: 'on_tool_error'; data: { name: string; error: string } }
   | { event: 'erro'; data: { mensagem: string } }
-  | { event: 'fim'; data: { chat_id: string } }

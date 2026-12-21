@@ -14,10 +14,14 @@ const escreveu: EventoChat = { event: 'on_chat_model_end', data: { content: 'x',
 const busca = (nome: string): EventoChat => ({ event: 'on_tool_start', data: { name: 'buscar_personagem', input: { nome } } })
 const saida = (output: string): EventoChat => ({ event: 'on_tool_end', data: { name: 'buscar_personagem', output } })
 const achou = (...nomes: string[]) => saida(JSON.stringify({ total: nomes.length, personagens: nomes.map(p) }))
-const fim: EventoChat = { event: 'fim', data: { chat_id: 'a' } }
 
-const rodar = (eventos: EventoChat[], de: EstadoChat = INICIAL) =>
-  eventos.reduce((s, evento) => reduzir(s, { tipo: 'evento', evento }), reduzir(de, { tipo: 'perguntar', texto: 'oi' }))
+const fim = { tipo: 'concluir' } as const
+
+const rodar = (eventos: (EventoChat | typeof fim)[], de: EstadoChat = INICIAL) =>
+  eventos.reduce(
+    (s, e) => reduzir(s, 'tipo' in e ? e : { tipo: 'evento', evento: e }),
+    reduzir(de, { tipo: 'perguntar', texto: 'oi' }),
+  )
 const passos = (s: EstadoChat) => s.turnos.at(-1)!.passos.map((x) => x.texto)
 
 describe('reduzir', () => {
@@ -67,7 +71,7 @@ describe('reduzir', () => {
 })
 
 describe('lerSSE', () => {
-  const sse = ': ping\n\nevent: on_chat_model_stream\ndata: {"token":"olá\\n"}\n\nevent: fim\ndata: {"chat_id":"a"}\n\n'
+  const sse = ': ping\n\nevent: on_chat_model_stream\ndata: {"token":"olá\\n"}\n\nevent: on_chat_model_start\ndata: {}\n\n'
   for (const [nome, texto] of [['\\n', sse], ['\\r\\n', sse.replaceAll('\n', '\r\n')]]) {
     it(`remonta eventos partidos em qualquer ponto (${nome})`, async () => {
       for (const tamanho of [1, 2, 7, 1000]) {
@@ -76,7 +80,7 @@ describe('lerSSE', () => {
         }
         const lidos = []
         for await (const e of lerSSE(partes())) lidos.push(e)
-        expect(lidos).toEqual([token('olá\n'), fim])
+        expect(lidos).toEqual([token('olá\n'), inicio])
       }
     })
   }
