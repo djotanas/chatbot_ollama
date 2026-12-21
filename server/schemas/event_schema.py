@@ -1,6 +1,6 @@
-from typing import Literal, get_args
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 EventName = Literal[
     "on_chat_model_start",
@@ -9,12 +9,9 @@ EventName = Literal[
     "on_tool_start",
     "on_tool_end",
     "on_tool_error",
-    "erro",
 ]
-
-EVENT_NAMES: tuple[str, ...] = get_args(EventName)
 
 
 class EventSchema(BaseModel):
     event: EventName
-    data: dict = Field(default_factory=dict)
+    data: dict = {}

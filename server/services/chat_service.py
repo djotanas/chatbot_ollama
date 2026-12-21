@@ -3,7 +3,6 @@ from collections.abc import AsyncIterator
 from agent.adapter import Adapter
 from agent.dispatcher import StreamDispatcher
 from agent.graph import create_graph
-from langchain_core.messages import HumanMessage
 from langgraph.graph.state import CompiledStateGraph
 from schemas.event_schema import EventSchema
 
@@ -15,14 +14,13 @@ class ChatService:
 
     async def execute(self, text: str) -> AsyncIterator[EventSchema]:
         async for ev in self._graph.astream_events(
-            {"messages": [HumanMessage(content=text)]},
+            {"messages": [{"role": "user", "content": text}]},
             version="v2",
-            include_types=self._dispatcher.include_types,
+            include_types=StreamDispatcher.INCLUDE_TYPES,
         ):
-            evento = self._dispatcher.dispatch(ev)
-            if evento is not None:
+            if evento := self._dispatcher.dispatch(ev):
                 yield evento
 
 
 def create_chat_service() -> ChatService:
-    return ChatService(create_graph(), StreamDispatcher.from_adapter(Adapter()))
+    return ChatService(create_graph(), StreamDispatcher(Adapter()))
